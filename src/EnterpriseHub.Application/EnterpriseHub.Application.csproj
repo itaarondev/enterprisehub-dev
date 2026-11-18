@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\EnterpriseHub.Domain\EnterpriseHub.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,9 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup>  <UserSecretsId>1af807e1-f048-40ec-8092-f4195f20436d</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EnterpriseHub.Application\EnterpriseHub.Application.csproj" />
+    <ProjectReference Include="..\EnterpriseHub.Infrastructure\EnterpriseHub.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

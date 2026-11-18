@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EnterpriseHub.Api/EnterpriseHub.Api.csproj" />
+    <Project Path="src/EnterpriseHub.Application/EnterpriseHub.Application.csproj" />
+    <Project Path="src/EnterpriseHub.Domain/EnterpriseHub.Domain.csproj" />
+    <Project Path="src/EnterpriseHub.Infrastructure/EnterpriseHub.Infrastructure.csproj" />
+  </Folder>
+</Solution>
