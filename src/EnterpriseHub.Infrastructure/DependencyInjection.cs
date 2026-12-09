@@ -1,4 +1,6 @@
 ﻿using EnterpriseHub.Application.Abstractions.Data;
+using EnterpriseHub.Application.Abstractions.Identity;
+using EnterpriseHub.Infrastructure.Identity;
 using EnterpriseHub.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -22,8 +24,12 @@ namespace EnterpriseHub.Infrastructure
             // Registra la interfaz IApplicationDbContext para que apunte a la implementación AppDbContext.
             services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
 
+            return services;
+        }
 
-
+        public static IServiceCollection AddDevelopmentCurrentUser(this IServiceCollection services)
+        {
+            services.AddScoped<ICurrentUser, DevelopmentCurrentUser>();
             return services;
         }
     }
