@@ -9,6 +9,9 @@ if (builder.Environment.IsDevelopment())
     builder.Services.AddDevelopmentCurrentUser();
 }
 
+builder.Services.AddProblemDetails();
+builder.Services.AddSingleton(TimeProvider.System);
+
 var app = builder.Build();
 
 app.MapGet("/", () => "Hello World!");
