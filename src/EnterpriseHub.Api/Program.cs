@@ -1,6 +1,8 @@
+using EnterpriseHub.Api.Common;
 using EnterpriseHub.Api.Features.Shipments;
 using EnterpriseHub.Application;
 using EnterpriseHub.Infrastructure;
+using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,14 +16,29 @@ if (builder.Environment.IsDevelopment())
 }
 
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddOpenApi();
+
 // Configura el serializador JSON de la API para que los enum se envíen y reciban como texto
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-builder.Services.AddSingleton(TimeProvider.System);
-
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+app.UseExceptionHandler();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+
+    // TEMPORAL: bórralo después de la prueba del paso 10.5
+    app.MapGet("/debug/boom", () =>
+    {
+        throw new InvalidOperationException("Fallo de prueba.");
+    });
+}
+
 app.MapShipmentEndpoints();
 
 app.Run();

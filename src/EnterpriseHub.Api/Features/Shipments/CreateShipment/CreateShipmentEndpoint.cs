@@ -17,7 +17,8 @@ namespace EnterpriseHub.Api.Features.Shipments.CreateShipment
             group.MapPost("/", HandleAsync)
                 // Aquí es donde conectas el filtro
                 // Le dice a la API: "Antes de ejecutar HandleAsync, haz pasar la petición por el ValidationFilter
-                .AddEndpointFilter<ValidationFilter<CreateShipmentCommand>>();
+                .AddEndpointFilter<ValidationFilter<CreateShipmentCommand>>()
+                .ProducesValidationProblem();
 
             return group;
         }
