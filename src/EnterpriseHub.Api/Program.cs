@@ -1,6 +1,7 @@
 using EnterpriseHub.Api.Features.Shipments;
 using EnterpriseHub.Application;
 using EnterpriseHub.Infrastructure;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,9 @@ if (builder.Environment.IsDevelopment())
 }
 
 builder.Services.AddProblemDetails();
+// Configura el serializador JSON de la API para que los enum se envíen y reciban como texto
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
 builder.Services.AddSingleton(TimeProvider.System);
 
 var app = builder.Build();

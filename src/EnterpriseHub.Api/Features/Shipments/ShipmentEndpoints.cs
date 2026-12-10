@@ -1,4 +1,5 @@
 ﻿using EnterpriseHub.Api.Features.Shipments.CreateShipment;
+using EnterpriseHub.Api.Features.Shipments.GetShipmentById;
 
 namespace EnterpriseHub.Api.Features.Shipments
 {
@@ -17,6 +18,7 @@ namespace EnterpriseHub.Api.Features.Shipments
             var group = app.MapGroup("/api/shipments").WithTags("Shipments");
 
             group.MapCreateShipment();
+            group.MapGetShipmentById();
 
             return app;
         }

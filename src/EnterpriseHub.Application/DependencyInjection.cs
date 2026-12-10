@@ -1,4 +1,5 @@
-﻿using EnterpriseHub.Application.Features.Shipments;
+﻿using EnterpriseHub.Application.Features.Shipments.CreateShipment;
+using EnterpriseHub.Application.Features.Shipments.GetShipmentById;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,7 @@ namespace EnterpriseHub.Application
             services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly);
 
             services.AddScoped<CreateShipmentHandler>();
+            services.AddScoped<GetShipmentByIdHandler>();
 
             return services;
         }

@@ -1,5 +1,5 @@
 ﻿using EnterpriseHub.Api.Common;
-using EnterpriseHub.Application.Features.Shipments;
+using EnterpriseHub.Application.Features.Shipments.CreateShipment;
 using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace EnterpriseHub.Api.Features.Shipments.CreateShipment

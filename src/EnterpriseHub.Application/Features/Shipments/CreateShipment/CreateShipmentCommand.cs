@@ -3,7 +3,7 @@ using EnterpriseHub.Application.Abstractions.Identity;
 using EnterpriseHub.Domain.Shipments;
 using FluentValidation;
 
-namespace EnterpriseHub.Application.Features.Shipments
+namespace EnterpriseHub.Application.Features.Shipments.CreateShipment
 {
     public sealed record CreateShipmentCommand(string Description, string Origin, string Destination, DateTimeOffset ScheduledDeliveryAt);
     public sealed class CreateShipmentValidator : AbstractValidator<CreateShipmentCommand>
