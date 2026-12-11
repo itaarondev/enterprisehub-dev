@@ -1,5 +1,4 @@
 ﻿using EnterpriseHub.Application.Abstractions.Data;
-using EnterpriseHub.Application.Abstractions.Identity;
 using EnterpriseHub.Application.Common;
 using EnterpriseHub.Domain.Shipments;
 using Microsoft.EntityFrameworkCore;
@@ -18,17 +17,16 @@ namespace EnterpriseHub.Application.Features.Shipments.GetShipmentById
     ShipmentStatus Status,
     DateTimeOffset CreatedAt);
 
-    public sealed class GetShipmentByIdHandler(IApplicationDbContext db, ICurrentUser currentUser)
+    public sealed class GetShipmentByIdHandler(IApplicationDbContext db)
     {
         public async Task<Result<ShipmentDetailsResponse>> Handle(
             GetShipmentByIdQuery query,
             CancellationToken cancellationToken)
         {
-            var organizationId = currentUser.OrganizationId;
 
             var shipment = await db.Shipments
                 .AsNoTracking() // es una lectura, así que EF Core no necesita registrar la entidad en el change tracker. Ahorra memoria y tiempo.
-                .Where(s => s.Id == query.Id && s.OrganizationId == organizationId)
+                .Where(s => s.Id == query.Id)
                 .Select(s => new ShipmentDetailsResponse(
                     s.Id,
                     s.Description,
