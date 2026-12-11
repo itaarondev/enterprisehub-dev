@@ -64,6 +64,49 @@ namespace EnterpriseHub.Infrastructure.Persistence.Migrations
 
                     b.ToTable("Shipments", (string)null);
                 });
+
+            modelBuilder.Entity("EnterpriseHub.Domain.Shipments.ShipmentTask", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("ShipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ShipmentId");
+
+                    b.ToTable("ShipmentTasks", (string)null);
+                });
+
+            modelBuilder.Entity("EnterpriseHub.Domain.Shipments.ShipmentTask", b =>
+                {
+                    b.HasOne("EnterpriseHub.Domain.Shipments.Shipment", null)
+                        .WithMany("Tasks")
+                        .HasForeignKey("ShipmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EnterpriseHub.Domain.Shipments.Shipment", b =>
+                {
+                    b.Navigation("Tasks");
+                });
 #pragma warning restore 612, 618
         }
     }

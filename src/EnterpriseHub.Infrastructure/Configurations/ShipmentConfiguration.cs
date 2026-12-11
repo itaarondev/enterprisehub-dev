@@ -20,6 +20,13 @@ namespace EnterpriseHub.Infrastructure.Configurations
                 .HasConversion<string>()
                 .HasMaxLength(20)
                 .IsRequired();
+
+            // relación de uno a muchos (1:N)
+            builder.HasMany(s => s.Tasks) // Un Shipment tiene muchas Tasks
+                .WithOne() // Cada Task pertenece a un solo Shipment, pero no necesito una propiedad de navegación de vuelta  (sin navegación inversa)
+                .HasForeignKey(t => t.ShipmentId) // La clave foránea que las une es ShipmentId
+                .IsRequired() // Esta relación es obligatoria
+                .OnDelete(DeleteBehavior.Cascade); // Y si se borra un Shipment, se deben borrar en cascada todas sus Tasks
         }
     }
 }

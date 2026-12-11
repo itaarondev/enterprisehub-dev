@@ -10,6 +10,7 @@ namespace EnterpriseHub.Infrastructure.Persistence
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            // Lo que hace es escanear todo el proyecto de Infrastructure buscando clases que implementen IEntityTypeConfiguration<T>.
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         }
     }
