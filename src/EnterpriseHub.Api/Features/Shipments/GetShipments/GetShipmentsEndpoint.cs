@@ -10,7 +10,7 @@ namespace EnterpriseHub.Api.Features.Shipments.GetShipments
             group.MapGet("/", async ([AsParameters] GetShipmentsQuery query, GetShipmentsHandler handler, CancellationToken ct) =>
                     TypedResults.Ok(await handler.HandleAsync(query, ct)) )
                 .AddEndpointFilter<ValidationFilter<GetShipmentsQuery>>()
-                .WithName("GetShipments");
+                .ProducesValidationProblem();
 
             return group;
         }

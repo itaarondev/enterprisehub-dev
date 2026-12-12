@@ -62,6 +62,8 @@ namespace EnterpriseHub.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrganizationId", "CreatedAt");
+
                     b.ToTable("Shipments", (string)null);
                 });
 

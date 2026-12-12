@@ -9,7 +9,8 @@ namespace EnterpriseHub.Api.Features.Shipments.GetShipmentById
         public static RouteGroupBuilder MapGetShipmentById(this RouteGroupBuilder group)
         {
             //  {id:guid}: si alguien llama a /api/shipments/abc, la ruta ni siquiera coincide y la respuesta es 404, no 400
-            group.MapGet("/{id:guid}", HandleAsync);
+            group.MapGet("/{id:guid}", HandleAsync)
+                .ProducesValidationProblem();
 
             return group;
         }

@@ -1,6 +1,7 @@
 ﻿using EnterpriseHub.Application.Features.Shipments.CreateShipment;
 using EnterpriseHub.Application.Features.Shipments.GetShipmentById;
 using EnterpriseHub.Application.Features.Shipments.GetShipments;
+using EnterpriseHub.Application.Features.Shipments.UpdateShipmentStatus;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,6 +16,7 @@ namespace EnterpriseHub.Application
             services.AddScoped<CreateShipmentHandler>();
             services.AddScoped<GetShipmentByIdHandler>();
             services.AddScoped<GetShipmentsHandler>();
+            services.AddScoped<UpdateShipmentStatusHandler>();
 
             return services;
         }

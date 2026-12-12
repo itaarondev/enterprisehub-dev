@@ -1,6 +1,7 @@
 ﻿using EnterpriseHub.Api.Features.Shipments.CreateShipment;
 using EnterpriseHub.Api.Features.Shipments.GetShipmentById;
 using EnterpriseHub.Api.Features.Shipments.GetShipments;
+using EnterpriseHub.Api.Features.Shipments.UpdateShipmentStatus;
 
 namespace EnterpriseHub.Api.Features.Shipments
 {
@@ -21,6 +22,7 @@ namespace EnterpriseHub.Api.Features.Shipments
             group.MapCreateShipment();
             group.MapGetShipmentById();
             group.MapGetShipments();
+            group.MapUpdateShipmentStatus();
 
             return app;
         }

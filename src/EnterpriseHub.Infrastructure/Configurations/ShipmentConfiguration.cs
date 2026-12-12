@@ -27,6 +27,8 @@ namespace EnterpriseHub.Infrastructure.Configurations
                 .HasForeignKey(t => t.ShipmentId) // La clave foránea que las une es ShipmentId
                 .IsRequired() // Esta relación es obligatoria
                 .OnDelete(DeleteBehavior.Cascade); // Y si se borra un Shipment, se deben borrar en cascada todas sus Tasks
+
+            builder.HasIndex(s => new { s.OrganizationId, s.CreatedAt });
         }
     }
 }
