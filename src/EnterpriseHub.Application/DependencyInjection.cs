@@ -1,4 +1,5 @@
 ﻿using EnterpriseHub.Application.Features.Shipments.CreateShipment;
+using EnterpriseHub.Application.Features.Shipments.CreateShipmentTask;
 using EnterpriseHub.Application.Features.Shipments.DeleteShipment;
 using EnterpriseHub.Application.Features.Shipments.GetShipmentById;
 using EnterpriseHub.Application.Features.Shipments.GetShipments;
@@ -19,6 +20,7 @@ namespace EnterpriseHub.Application
             services.AddScoped<GetShipmentsHandler>();
             services.AddScoped<UpdateShipmentStatusHandler>();
             services.AddScoped<DeleteShipmentHandler>();
+            services.AddScoped<CreateShipmentTaskHandler>();
 
             return services;
         }

@@ -1,4 +1,5 @@
 ﻿using EnterpriseHub.Api.Features.Shipments.CreateShipment;
+using EnterpriseHub.Api.Features.Shipments.CreateShipmentTask;
 using EnterpriseHub.Api.Features.Shipments.DeleteShipment;
 using EnterpriseHub.Api.Features.Shipments.GetShipmentById;
 using EnterpriseHub.Api.Features.Shipments.GetShipments;
@@ -25,6 +26,7 @@ namespace EnterpriseHub.Api.Features.Shipments
             group.MapGetShipments();
             group.MapUpdateShipmentStatus();
             group.MapDeleteShipment();
+            group.MapCreateShipmentTask();
 
             return app;
         }
