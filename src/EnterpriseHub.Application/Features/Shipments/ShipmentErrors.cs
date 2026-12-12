@@ -9,6 +9,14 @@ namespace EnterpriseHub.Application.Features.Shipments
             "Shipments.NotFound",
             "El envío solicitado no existe.");
 
+        public static readonly Error TaskNotFound = Error.NotFound(
+            "Shipments.TaskNotFound",
+            "La tarea solicitada no existe.");
+
+        public static readonly Error TaskAlreadyCompleted = Error.Conflict(
+            "Shipments.TaskAlreadyCompleted",
+            "La tarea ya está completada.");
+
         public static Error InvalidStatusTransition(ShipmentStatus from, ShipmentStatus to) =>
             Error.Conflict(
                 "Shipments.InvalidStatusTransition",
