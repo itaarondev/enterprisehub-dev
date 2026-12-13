@@ -11,6 +11,11 @@
     </PackageReference>
   </ItemGroup>
 
+  <!--SignInManager, la configuración de cookies e IHttpContextAccessor forman parte del framework compartido de ASP.NET Core, no de un paquete NuGet-->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\EnterpriseHub.Application\EnterpriseHub.Application.csproj" />
   </ItemGroup>
