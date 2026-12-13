@@ -1,4 +1,5 @@
-﻿using EnterpriseHub.Domain.Shipments;
+﻿using EnterpriseHub.Domain.Organizations;
+using EnterpriseHub.Domain.Shipments;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -27,6 +28,13 @@ namespace EnterpriseHub.Infrastructure.Configurations
                 .HasForeignKey(t => t.ShipmentId) // La clave foránea que las une es ShipmentId
                 .IsRequired() // Esta relación es obligatoria
                 .OnDelete(DeleteBehavior.Cascade); // Y si se borra un Shipment, se deben borrar en cascada todas sus Tasks
+
+            // relación de uno a uno (1:1) o muchos a 1 (N:1)
+            builder.HasOne<Organization>()
+                .WithMany() // Significa que una Organization puede tener muchos Shipment
+                .HasForeignKey(s => s.OrganizationId) // La clave foránea que las une es OrganizationId
+                .IsRequired() // Esta relación es obligatoria
+                .OnDelete(DeleteBehavior.Restrict); // No permitas que se elimine la Organización si tiene Envíos asociados. Restrict te protege de desastres accidentales.
 
             builder.HasIndex(s => new { s.OrganizationId, s.CreatedAt });
         }
