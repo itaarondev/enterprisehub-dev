@@ -2,6 +2,7 @@
 using EnterpriseHub.Application.Abstractions.Identity;
 using EnterpriseHub.Infrastructure.Identity;
 using EnterpriseHub.Infrastructure.Persistence;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -35,7 +36,14 @@ namespace EnterpriseHub.Infrastructure
             // Esta interfaz es la que te permite leer los datos de la petición HTTP actual (como la cookie del usuario).
             services.AddHttpContextAccessor();
 
+            // Cada vez que alguien pida la interfaz ICurrentUser, entrégale la clase HttpContextCurrentUser". Usa Scoped porque la identidad del usuario debe vivir solo durante esa petición HTTP.
             services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
+
+            // guardar en SQL las claves que cifran la cookie y el token CSRF
+            // Sin persistencia, viven en el disco de la máquina o del contenedor, así que cada despliegue, reinicio de contenedor o instancia nueva invalidaría todas las sesiones
+            // SetApplicationName hace que varias instancias, o los slots de App Service, compartan el mismo anillo de claves.
+            // WARM CONSOLE: Es lo esperado en Development: las claves quedan en SQL sin cifrar. Mas adelante las protegeremos con Key Vault (ProtectKeysWithAzureKeyVault)
+            services.AddDataProtection().SetApplicationName("EnterpriseHub").PersistKeysToDbContext<AppDbContext>();
 
             // Le dice a .NET que el mecanismo principal de autenticación será mediante cookies (no JWT, no Basic Auth). Registra los servicios internos para manejar las cookies de Identity.
             services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
