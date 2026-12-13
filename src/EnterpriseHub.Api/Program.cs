@@ -2,6 +2,7 @@ using EnterpriseHub.Api.Common;
 using EnterpriseHub.Api.Features.Shipments;
 using EnterpriseHub.Application;
 using EnterpriseHub.Infrastructure;
+using EnterpriseHub.Infrastructure.Persistence.Seeding;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 
@@ -33,6 +34,8 @@ app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
+    await DevelopmentDataSeeder.SeedAsync(app.Services);
+
     app.MapOpenApi();
     app.MapScalarApiReference();
 
