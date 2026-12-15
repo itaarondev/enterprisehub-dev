@@ -1,10 +1,12 @@
 using EnterpriseHub.Api.Common;
+using EnterpriseHub.Api.Features.Auth;
 using EnterpriseHub.Api.Features.Shipments;
 using EnterpriseHub.Application;
 using EnterpriseHub.Infrastructure;
 using EnterpriseHub.Infrastructure.Persistence.Seeding;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +30,28 @@ builder.Services.AddAntiforgery(options =>
 });
 
 builder.Services.AddAuthorization();
+
+// la primera barrera contra ataques de fuerza bruta
+builder.Services.AddRateLimiter(options =>
+{
+    // Cuando un cliente excede el límite, en lugar de devolver un error genérico, el servidor responde con 429 Too Many Requests
+    // Es el código HTTP estándar para indicar "has hecho demasiadas peticiones, espera un poco"
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    // GetFixedWindowLimiter Es el algoritmo más simple: cuenta las peticiones en un bloque de tiempo fijo.
+    // partitionKey: La clave de partición es la dirección IP del cliente (RemoteIpAddress). Esto significa que el límite se aplica por IP, no de forma global
+    // PermitLimit = 5: Permite un máximo de 5 peticiones por ventana.
+    options.AddPolicy(RateLimitPolicies.Login, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 5,// Permite un máximo de 5 peticiones por ventana.
+                Window = TimeSpan.FromMinutes(1), // La ventana dura 1 minuto. Es decir: máximo 5 intentos de login por minuto por IP.
+                QueueLimit = 0 // Si se excede el límite, no se pone en cola la petición; se rechaza inmediatamente con 429.
+            }));
+});
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddSingleton(TimeProvider.System);
@@ -42,6 +66,7 @@ app.UseExceptionHandler();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter(); // Activa el middleware de Rate Limiting
 
 if (app.Environment.IsDevelopment())
 {
@@ -59,6 +84,7 @@ if (app.Environment.IsDevelopment())
 
 //AntiforgeryFilter El filtro del grupo exterior se ejecuta antes que el ValidationFilter de cada endpoint. Así se rechaza una petición forjada antes de validar su cuerpo.
 var api = app.MapGroup("/api").AddEndpointFilter<AntiforgeryFilter>();
+api.MapAuthEndpoints();
 api.MapShipmentEndpoints(); // ValidationFilter
 
 app.Run();
