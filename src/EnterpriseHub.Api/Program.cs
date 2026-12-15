@@ -2,6 +2,7 @@ using EnterpriseHub.Api.Common;
 using EnterpriseHub.Api.Features.Auth;
 using EnterpriseHub.Api.Features.Shipments;
 using EnterpriseHub.Application;
+using EnterpriseHub.Application.Abstractions.Identity;
 using EnterpriseHub.Infrastructure;
 using EnterpriseHub.Infrastructure.Persistence.Seeding;
 using Scalar.AspNetCore;
@@ -29,7 +30,9 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SameSite = SameSiteMode.Strict; // No envíes esta cookie si la petición viene de un sitio externo
 });
 
-builder.Services.AddAuthorization();
+// registra los mismos servicios que AddAuthorization() y además permite declarar políticas de forma fluida
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(AuthorizationPolicies.AdminOnly, policy => policy.RequireRole(Roles.Admin));
 
 // la primera barrera contra ataques de fuerza bruta
 builder.Services.AddRateLimiter(options =>

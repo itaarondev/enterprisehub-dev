@@ -20,7 +20,7 @@ namespace EnterpriseHub.Api.Features.Shipments
 
             // La creación del Grupo de Rutas
             // .WithTags("Shipments"): Esto es puramente para la documentación. OpenAPI, agrupará todos estos endpoints bajo una etiqueta llamada "Shipments"
-            var group = app.MapGroup("/shipments").WithTags("Shipments");
+            var group = app.MapGroup("/shipments").WithTags("Shipments").RequireAuthorization();
 
             group.MapCreateShipment();
             group.MapGetShipmentById();

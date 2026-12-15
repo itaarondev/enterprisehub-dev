@@ -8,7 +8,8 @@ namespace EnterpriseHub.Api.Features.Shipments.DeleteShipment
     {
         public static RouteGroupBuilder MapDeleteShipment(this RouteGroupBuilder group)
         {
-            group.MapDelete("/{id:guid}", HandleAsync);
+            group.MapDelete("/{id:guid}", HandleAsync)
+                .RequireAuthorization(AuthorizationPolicies.AdminOnly);
 
             return group;
         }
@@ -26,3 +27,7 @@ namespace EnterpriseHub.Api.Features.Shipments.DeleteShipment
         }
     }
 }
+
+/*
+ Las autorizaciones se acumulan: la del grupo (usuario autenticado) y la del endpoint (rol Admin) deben cumplirse las dos. No se reemplazan.
+ */
