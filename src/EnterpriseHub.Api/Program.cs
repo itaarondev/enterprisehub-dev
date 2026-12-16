@@ -67,6 +67,9 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 
+// antes de UseAuthentication: los archivos estáticos son públicos y se sirven sin pasar por la autenticación.
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter(); // Activa el middleware de Rate Limiting

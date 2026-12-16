@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EnterpriseHub · Auth Playground</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1d2433;
+      --muted: #5b6577;
+      --border: #dde2ea;
+      --primary: #2457c5;
+      --primary-hover: #1c469f;
+      --ok: #1a7f4b;
+      --ok-bg: #e3f4ea;
+      --warn: #8a5a00;
+      --warn-bg: #fff3d6;
+      --error: #b42318;
+      --error-bg: #fde8e6;
+      --info-bg: #e8eefb;
+      --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    header {
+      background: #16213a;
+      color: #fff;
+      padding: 18px 28px;
+    }
+
+    header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+    header p { margin: 4px 0 0; color: #b8c3da; font-size: 13px; }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 28px 40px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+
+    .column { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .pill.off { background: var(--error-bg); color: var(--error); }
+    .pill.neutral { background: var(--info-bg); color: var(--primary); }
+
+    dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; margin: 0 0 14px; }
+    dt { color: var(--muted); }
+    dd { margin: 0; word-break: break-all; }
+    .mono { font-family: var(--mono); font-size: 12.5px; }
+
+    label { display: block; font-weight: 600; margin: 10px 0 4px; }
+
+    select, input[type="password"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      background: #fff;
+    }
+
+    .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+    button {
+      font: inherit;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #fff; color: var(--primary); }
+    button.secondary:hover { background: var(--info-bg); }
+    button.danger { background: #fff; color: var(--error); border-color: var(--error); }
+    button.danger:hover { background: var(--error-bg); }
+    button.small { padding: 4px 10px; font-size: 12px; }
+    button:disabled { opacity: .55; cursor: wait; }
+
+    .toggle { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-weight: 600; }
+    .hint { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; background: #f8f9fb; }
+    .empty { color: var(--muted); padding: 10px 0; }
+
+    #log { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow-y: auto; font-size: 13px; }
+    #log li {
+      display: grid;
+      grid-template-columns: 70px 58px 1fr 52px 60px;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      align-items: start;
+    }
+    #log li.ok { background: var(--ok-bg); }
+    #log li.warn { background: var(--warn-bg); }
+    #log li.error { background: var(--error-bg); }
+    #log li.info { background: var(--info-bg); }
+    #log .detail { grid-column: 3 / 6; color: var(--muted); font-size: 12.5px; }
+    #log .status { font-weight: 700; }
+    #log .time, #log .ms { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+    .devtools ol { margin: 0; padding-left: 20px; }
+    .devtools li { margin-bottom: 6px; }
+    code { font-family: var(--mono); font-size: 12.5px; background: #f1f3f7; padding: 1px 5px; border-radius: 4px; }
+    .full { grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>EnterpriseHub Logistics · Auth Playground</h1>
+    <p>Cookie Authentication + CSRF en el mismo origen. Abre Chrome DevTools (F12) → Network y Application mientras lo usas.</p>
+  </header>
+
+  <main>
+    <div class="column">
+      <section class="card">
+        <h2>Sesión <span id="sessionPill" class="pill neutral">Comprobando…</span></h2>
+        <dl>
+          <dt>Email</dt><dd id="sessionEmail">—</dd>
+          <dt>Organización</dt><dd id="sessionOrg" class="mono">—</dd>
+          <dt>Roles</dt><dd id="sessionRoles">—</dd>
+          <dt>Token CSRF</dt><dd id="csrfStatus">—</dd>
+          <dt>Última petición autenticada</dt><dd id="lastActivity">—</dd>
+        </dl>
+        <div class="buttons">
+          <button class="secondary" id="btnMe">Comprobar sesión</button>
+          <button class="danger" id="btnLogout">Cerrar sesión</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Iniciar sesión</h2>
+        <form id="loginForm">
+          <label for="email">Usuario</label>
+          <select id="email">
+            <option value="admin@northwind.test">admin@northwind.test · Admin · Northwind Retail</option>
+            <option value="operator@northwind.test">operator@northwind.test · Operator · Northwind Retail</option>
+            <option value="admin@contoso.test">admin@contoso.test · Admin · Contoso Home</option>
+            <option value="operator@contoso.test">operator@contoso.test · Operator · Contoso Home</option>
+          </select>
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" autocomplete="current-password" required>
+          <div class="buttons">
+            <button type="submit" id="btnLogin">Iniciar sesión</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Acciones</h2>
+        <div class="buttons">
+          <button id="btnShipments">Consultar envíos</button>
+          <button class="secondary" id="btnCreate">Crear envío de ejemplo</button>
+          <button class="danger" id="btnCreateNoCsrf">Crear envío sin token CSRF</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="pingToggle"> Consultar <code>/me</code> cada 45 s</label>
+        <p class="hint">Con el ping activo, cada petición autenticada permite que la renovación deslizante emita una cookie nueva y la sesión no expira. Sin él, la sesión expira al cumplirse su duración sin actividad.</p>
+      </section>
+    </div>
+
+    <div class="column">
+      <section class="card">
+        <h2>Envíos <span id="shipmentsTotal" class="pill neutral">—</span></h2>
+        <div class="table-wrap" id="shipments"><p class="empty">Inicia sesión y pulsa «Consultar envíos».</p></div>
+      </section>
+
+      <section class="card">
+        <h2>Registro de actividad <button class="secondary small" id="btnClearLog">Limpiar</button></h2>
+        <ul id="log"></ul>
+      </section>
+    </div>
+
+    <section class="card devtools full">
+      <h2>Qué observar en Chrome DevTools</h2>
+      <ol>
+        <li><strong>Login:</strong> en Network, la respuesta de <code>POST /api/auth/login</code> trae <code>Set-Cookie: __Host-EnterpriseHub</code> con <code>secure</code>, <code>samesite=strict</code> y <code>httponly</code>. En Application → Cookies, la columna HttpOnly está marcada: este JavaScript no puede leerla.</li>
+        <li><strong>Envío automático:</strong> en «Consultar envíos», la cabecera <code>Cookie</code> de la petición la añade el navegador; esta página no la toca.</li>
+        <li><strong>CSRF:</strong> «Crear envío de ejemplo» envía el header <code>X-XSRF-TOKEN</code> → <code>201</code>. «Crear envío sin token CSRF» lo omite → <code>400</code>, aunque la cookie de sesión viaje igualmente.</li>
+        <li><strong>Renovación deslizante:</strong> cuando ha pasado más de la mitad de la vida de la cookie, una petición autenticada recibe un <code>Set-Cookie</code> nuevo. Antes de esa mitad, no hay <code>Set-Cookie</code>.</li>
+        <li><strong>Expiración real:</strong> sin actividad durante toda la vida de la cookie, la siguiente petición devuelve <code>401</code>. La renovación no recupera una sesión ya expirada.</li>
+        <li><strong>Logout:</strong> la respuesta borra la cookie (<code>Set-Cookie</code> con fecha pasada) y la página pide un token CSRF nuevo, porque el anterior estaba ligado al usuario.</li>
+      </ol>
+      <p class="hint">Esta página no guarda nada en localStorage ni en sessionStorage. El token CSRF solo vive en memoria y se pierde al recargar.</p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const state = {
+      csrfToken: null,
+      pingTimer: null,
+      lastAuthenticatedAt: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const statusText = {
+      200: "OK", 201: "Created", 204: "No Content", 400: "Bad Request",
+      401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 409: "Conflict",
+      429: "Too Many Requests", 500: "Internal Server Error"
+    };
+
+    async function readBody(response) {
+      const text = await response.text();
+      if (!text) return null;
+      try { return JSON.parse(text); } catch { return text; }
+    }
+
+    function describe(status, data) {
+      if (data && typeof data === "object") {
+        if (data.errors && typeof data.errors === "object") {
+          return Object.entries(data.errors)
+            .map(([field, messages]) => `${field}: ${[].concat(messages).join(" ")}`)
+            .join(" · ");
+        }
+        if (data.detail) return data.detail;
+        if (data.title) return data.title;
+      }
+      return statusText[status] ?? "";
+    }
+
+    function kindOf(status) {
+      if (status >= 200 && status < 300) return "ok";
+      if (status === 401 || status === 403 || status === 429) return "warn";
+      return "error";
+    }
+
+    function log(method, url, status, ms, detail, kind) {
+      const item = document.createElement("li");
+      item.className = kind;
+
+      const cells = [
+        ["time", new Date().toLocaleTimeString("es-MX")],
+        ["method", method],
+        ["url", url],
+        ["status", String(status)],
+        ["ms", ms === null ? "" : `${ms} ms`]
+      ];
+
+      for (const [cls, text] of cells) {
+        const span = document.createElement("span");
+        span.className = cls;
+        span.textContent = text;
+        item.appendChild(span);
+      }
+
+      if (detail) {
+        const span = document.createElement("span");
+        span.className = "detail";
+        span.textContent = detail;
+        item.appendChild(span);
+      }
+
+      const list = $("log");
+      list.prepend(item);
+      while (list.children.length > 100) list.lastChild.remove();
+    }
+
+    function note(message) {
+      log("", message, "", null, "", "info");
+    }
+
+    async function call(method, url, { body, sendCsrf = true } = {}) {
+      const headers = {};
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      if (sendCsrf && method !== "GET" && state.csrfToken) headers["X-XSRF-TOKEN"] = state.csrfToken;
+
+      const started = performance.now();
+      let response;
+
+      try {
+        response = await fetch(url, {
+          method,
+          headers,
+          body: body === undefined ? undefined : JSON.stringify(body),
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+      } catch (error) {
+        log(method, url, "ERR", null, error.message, "error");
+        throw error;
+      }
+
+      const ms = Math.round(performance.now() - started);
+      const data = await readBody(response);
+      log(method, url, response.status, ms, describe(response.status, data), kindOf(response.status));
+
+      return { status: response.status, data };
+    }
+
+    async function refreshCsrf() {
+      const result = await call("GET", "/api/auth/antiforgery");
+      if (result.status === 200 && result.data?.token) {
+        state.csrfToken = result.data.token;
+        $("csrfStatus").textContent = `En memoria (…${state.csrfToken.slice(-8)})`;
+      } else {
+        state.csrfToken = null;
+        $("csrfStatus").textContent = "No disponible";
+      }
+    }
+
+    function markAuthenticated() {
+      state.lastAuthenticatedAt = Date.now();
+    }
+
+    function showSignedOut() {
+      $("sessionPill").textContent = "Sin sesión";
+      $("sessionPill").className = "pill off";
+      $("sessionEmail").textContent = "—";
+      $("sessionOrg").textContent = "—";
+      $("sessionRoles").textContent = "—";
+      state.lastAuthenticatedAt = null;
+    }
+
+    async function checkSession() {
+      const result = await call("GET", "/api/auth/me");
+      if (result.status === 200) {
+        $("sessionPill").textContent = "Autenticado";
+        $("sessionPill").className = "pill ok";
+        $("sessionEmail").textContent = result.data.email;
+        $("sessionOrg").textContent = result.data.organizationId;
+        $("sessionRoles").textContent = (result.data.roles ?? []).join(", ");
+        markAuthenticated();
+      } else if (result.status === 401) {
+        showSignedOut();
+      }
+    }
+
+    async function login(event) {
+      event.preventDefault();
+      if (!state.csrfToken) await refreshCsrf();
+
+      const result = await call("POST", "/api/auth/login", {
+        body: { email: $("email").value, password: $("password").value }
+      });
+
+      if (result.status === 204) {
+        $("password").value = "";
+        note("Login correcto: se pide un token CSRF nuevo, ligado al usuario autenticado.");
+        await refreshCsrf();
+        await checkSession();
+      }
+    }
+
+    async function logout() {
+      const result = await call("POST", "/api/auth/logout");
+      if (result.status === 204) {
+        note("Logout correcto: se pide un token CSRF nuevo para el usuario anónimo.");
+        await refreshCsrf();
+        clearShipments();
+      }
+      await checkSession();
+    }
+
+    function formatValue(value) {
+      if (value === null || value === undefined) return "—";
+      if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
+        const date = new Date(value);
+        if (!Number.isNaN(date.getTime())) return date.toLocaleString("es-MX");
+      }
+      if (typeof value === "object") return JSON.stringify(value);
+      return String(value);
+    }
+
+    function clearShipments() {
+      $("shipments").innerHTML = '<p class="empty">Inicia sesión y pulsa «Consultar envíos».</p>';
+      $("shipmentsTotal").textContent = "—";
+    }
+
+    function renderShipments(data) {
+      const items = Array.isArray(data)
+        ? data
+        : (data && typeof data === "object" ? Object.values(data).find(Array.isArray) : null) ?? [];
+
+      const total = data && typeof data === "object" && "totalCount" in data ? data.totalCount : items.length;
+      $("shipmentsTotal").textContent = `${total} en total`;
+
+      const container = $("shipments");
+      container.replaceChildren();
+
+      if (items.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty";
+        empty.textContent = "No hay envíos para esta organización.";
+        container.appendChild(empty);
+        return;
+      }
+
+      const columns = Object.keys(items[0]);
+      const table = document.createElement("table");
+      const headRow = table.createTHead().insertRow();
+
+      for (const column of columns) {
+        const th = document.createElement("th");
+        th.textContent = column;
+        headRow.appendChild(th);
+      }
+
+      const tbody = table.createTBody();
+      for (const item of items) {
+        const row = tbody.insertRow();
+        for (const column of columns) {
+          const cell = row.insertCell();
+          cell.textContent = formatValue(item[column]);
+        }
+      }
+
+      container.appendChild(table);
+    }
+
+    async function loadShipments() {
+      const result = await call("GET", "/api/shipments?page=1&pageSize=10");
+      if (result.status === 200) {
+        markAuthenticated();
+        renderShipments(result.data);
+      } else if (result.status === 401) {
+        showSignedOut();
+        clearShipments();
+      }
+    }
+
+    async function createShipment(sendCsrf) {
+      const scheduled = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+      const result = await call("POST", "/api/shipments", {
+        sendCsrf,
+        body: {
+          description: "Envío de demostración (Auth Playground)",
+          origin: "Planta Monterrey",
+          destination: "CEDIS Toluca",
+          scheduledDeliveryAt: scheduled.toISOString()
+        }
+      });
+
+      if (result.status === 201) {
+        markAuthenticated();
+        await loadShipments();
+      } else if (result.status === 401) {
+        showSignedOut();
+      }
+    }
+
+    function togglePing(enabled) {
+      clearInterval(state.pingTimer);
+      state.pingTimer = null;
+      if (enabled) {
+        state.pingTimer = setInterval(checkSession, 45000);
+        note("Ping activado: /me cada 45 s.");
+      } else {
+        note("Ping desactivado.");
+      }
+    }
+
+    function updateLastActivity() {
+      $("lastActivity").textContent = state.lastAuthenticatedAt
+        ? `hace ${Math.floor((Date.now() - state.lastAuthenticatedAt) / 1000)} s`
+        : "—";
+    }
+
+    function withBusy(button, action) {
+      return async (...args) => {
+        button.disabled = true;
+        try { await action(...args); }
+        catch { /* ya registrado en el log */ }
+        finally { button.disabled = false; }
+      };
+    }
+
+    $("loginForm").addEventListener("submit", withBusy($("btnLogin"), login));
+    $("btnMe").addEventListener("click", withBusy($("btnMe"), checkSession));
+    $("btnLogout").addEventListener("click", withBusy($("btnLogout"), logout));
+    $("btnShipments").addEventListener("click", withBusy($("btnShipments"), loadShipments));
+    $("btnCreate").addEventListener("click", withBusy($("btnCreate"), () => createShipment(true)));
+    $("btnCreateNoCsrf").addEventListener("click", withBusy($("btnCreateNoCsrf"), () => createShipment(false)));
+    $("pingToggle").addEventListener("change", (event) => togglePing(event.target.checked));
+    $("btnClearLog").addEventListener("click", () => $("log").replaceChildren());
+
+    setInterval(updateLastActivity, 1000);
+
+    (async () => {
+      try {
+        await refreshCsrf();
+        await checkSession();
+      } catch { /* ya registrado en el log */ }
+    })();
+  </script>
+</body>
+</html>
