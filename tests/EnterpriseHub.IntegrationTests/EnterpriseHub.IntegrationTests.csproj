@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType> <!--en xUnit v3, cada proyecto de prueba es un ejecutable (así funciona MTP).-->
+    <IsPackable>false</IsPackable> <!--impide que este proyecto se pueda empaquetar como NuGet.-->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" /> <!--permite levantar la API en memoria (WebApplicationFactory) para hacer pruebas de integración sin abrir puertos reales.-->
+    <PackageReference Include="Testcontainers.MsSql" /> <!--levanta un contenedor Docker con SQL Server para pruebas de integración con base de datos real.-->
+    <PackageReference Include="xunit.v3" /> <!--framework de pruebas (versión 3)-->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--evita repetir using Xunit; en cada archivo.
+    Añade un using Xunit; global a todos los archivos .cs del proyecto. Así no tienes que escribir using Xunit; en cada archivo de test.-->
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EnterpriseHub.Api\EnterpriseHub.Api.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>    
+    <OutputType>Exe</OutputType> <!--en xUnit v3, cada proyecto de prueba es un ejecutable (así funciona MTP).-->
+    <IsPackable>false</IsPackable> <!--impide que este proyecto se pueda empaquetar como NuGet-->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TngTech.ArchUnitNET.xUnitV3" /> <!--librería para hacer pruebas de arquitectura (por ejemplo: "la capa Domain no debe depender de Infrastructure", "los controladores no deben acceder directamente al DbContext", etc.)-->
+    <PackageReference Include="xunit.v3" /> <!--framework de pruebas (versión 3)-->
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--evita repetir using Xunit; en cada archivo.
+    Añade un using Xunit; global a todos los archivos .cs del proyecto. Así no tienes que escribir using Xunit; en cada archivo de test.-->
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Api arrastra Application, Infrastructure y Domain: las pruebas de arquitectura necesitan todas las capas cargadas -->
+    <ProjectReference Include="..\..\src\EnterpriseHub.Api\EnterpriseHub.Api.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -5,4 +5,8 @@
     <Project Path="src/EnterpriseHub.Domain/EnterpriseHub.Domain.csproj" />
     <Project Path="src/EnterpriseHub.Infrastructure/EnterpriseHub.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EnterpriseHub.IntegrationTests/EnterpriseHub.IntegrationTests.csproj" Id="0fc5f6d0-db1d-40c1-9764-8bae7178df1d" />
+    <Project Path="tests/EnterpriseHub.UnitTests/EnterpriseHub.UnitTests.csproj" Id="31bc163e-aafa-4585-b71e-6f0c29a49d73" />
+  </Folder>
 </Solution>
