@@ -23,5 +23,27 @@ services:
       retries: 10
       start_period: 30s
 
+  api:
+    build: .
+    image: enterprisehub-api:local
+    container_name: enterprisehub-api
+    depends_on:
+      sql:
+        condition: service_healthy
+    environment:
+      # Development por defecto; para probar Production: API_ENVIRONMENT=Production
+      ASPNETCORE_ENVIRONMENT: ${API_ENVIRONMENT:-Development}
+      # HTTPS dentro del contenedor: las cookies __Host- y el antiforgery lo exigen
+      ASPNETCORE_HTTPS_PORTS: "8081"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: /https/enterprisehub.pfx
+      ASPNETCORE_Kestrel__Certificates__Default__Password: ${CERT_PASSWORD:?Define CERT_PASSWORD en el archivo .env}
+      # Sin User Secrets en el contenedor: los valores llegan por variables de entorno
+      ConnectionStrings__EnterpriseHub: "Server=sql,1433;Database=EnterpriseHub;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      Seed__UserPassword: ${SEED_USER_PASSWORD:?Define SEED_USER_PASSWORD en el archivo .env}
+    ports:
+      - "127.0.0.1:8443:8081"
+    volumes:
+      - ./certs:/https:ro
+
 volumes:
   sqldata:
