@@ -1,0 +1,22 @@
+# Salidas de compilación del host: traen rutas de Windows y romperían el restore dentro de la imagen
+**/bin
+**/obj
+**/.vs
+**/*.user
+
+# Control de versiones y editor
+.git
+.gitignore
+.vscode
+
+# Lo que la imagen no necesita
+tests
+*.md
+Dockerfile
+.dockerignore
+compose.yaml
+
+# Secretos y certificados: que ni siquiera lleguen al contexto de compilación
+.env
+.env.*
+certs
