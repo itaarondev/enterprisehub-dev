@@ -4,10 +4,12 @@ using EnterpriseHub.Api.Features.Shipments;
 using EnterpriseHub.Application;
 using EnterpriseHub.Application.Abstractions.Identity;
 using EnterpriseHub.Infrastructure;
+using EnterpriseHub.Infrastructure.Persistence;
 using EnterpriseHub.Infrastructure.Persistence.Seeding;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,6 +60,8 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddSingleton(TimeProvider.System);
+// "ready" etiqueta la comprobación de SQL: así /health/ready la ejecuta y /health/live no.
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("sql", tags: ["ready"]); // abre una conexión con el contexto y comprueba que la base de datos responde
 builder.Services.AddOpenApi();
 
 // Configura el serializador JSON de la API para que los enum se envíen y reciban como texto
@@ -87,6 +91,12 @@ if (app.Environment.IsDevelopment())
         throw new InvalidOperationException("Fallo de prueba.");
     });
 }
+
+// live: el proceso responde. Sin comprobaciones (Predicate = _ => false): no toca la base de datos.
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+
+// ready: ejecuta solo las comprobaciones etiquetadas "ready" (SQL). Si falla, responde 503.
+app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
 
 //AntiforgeryFilter El filtro del grupo exterior se ejecuta antes que el ValidationFilter de cada endpoint. Así se rechaza una petición forjada antes de validar su cuerpo.
 var api = app.MapGroup("/api").AddEndpointFilter<AntiforgeryFilter>();
