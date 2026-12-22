@@ -1,4 +1,5 @@
-﻿using EnterpriseHub.Application.Abstractions.Data;
+﻿using Azure.Identity;
+using EnterpriseHub.Application.Abstractions.Data;
 using EnterpriseHub.Application.Abstractions.Identity;
 using EnterpriseHub.Infrastructure.Identity;
 using EnterpriseHub.Infrastructure.Persistence;
@@ -43,7 +44,19 @@ namespace EnterpriseHub.Infrastructure
             // Sin persistencia, viven en el disco de la máquina o del contenedor, así que cada despliegue, reinicio de contenedor o instancia nueva invalidaría todas las sesiones
             // SetApplicationName hace que varias instancias, o los slots de App Service, compartan el mismo anillo de claves.
             // WARM CONSOLE: Es lo esperado en Development: las claves quedan en SQL sin cifrar. Mas adelante las protegeremos con Key Vault (ProtectKeysWithAzureKeyVault)
-            services.AddDataProtection().SetApplicationName("EnterpriseHub").PersistKeysToDbContext<AppDbContext>();
+            // services.AddDataProtection().SetApplicationName("EnterpriseHub").PersistKeysToDbContext<AppDbContext>();            
+            var dataProtection = services.AddDataProtection().SetApplicationName("EnterpriseHub").PersistKeysToDbContext<AppDbContext>();
+
+            // En Azure, la clave que cifra el anillo de claves vive en Key Vault y la app accede con su Managed Identity, sin contraseñas.
+            // Solo se activa si existe 'DataProtection:KeyVaultKeyId' (App Setting en App Service): en local, pruebas y Compose no se configura.
+            // El identificador va SIN versión para que rotar la clave en Key Vault no obligue a cambiar la configuración.
+            var keyVaultKeyId = configuration["DataProtection:KeyVaultKeyId"];
+            if (!string.IsNullOrWhiteSpace(keyVaultKeyId))
+            {
+                dataProtection.ProtectKeysWithAzureKeyVault(
+                    new Uri(keyVaultKeyId),
+                    new ManagedIdentityCredential(ManagedIdentityId.SystemAssigned)); // Por eso le diste el rol Key Vault Crypto User a la app (para que pueda hacer wrapKey/unwrapKey con la clave)
+            }
 
             // Le dice a .NET que el mecanismo principal de autenticación será mediante cookies (no JWT, no Basic Auth). Registra los servicios internos para manejar las cookies de Identity.
             services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();

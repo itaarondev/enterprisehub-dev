@@ -6,10 +6,11 @@ using EnterpriseHub.Application.Abstractions.Identity;
 using EnterpriseHub.Infrastructure;
 using EnterpriseHub.Infrastructure.Persistence;
 using EnterpriseHub.Infrastructure.Persistence.Seeding;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -60,6 +61,20 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddSingleton(TimeProvider.System);
+
+// App Service termina el TLS y reenvía la petición por http: el esquema y la IP real viajan en X-Forwarded-Proto y X-Forwarded-For.
+// Sin esto, antiforgery y cookies __Host- verían http, y el rate limiting vería la IP del balanceador de Azure para todos los clientes.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+    // Solo se aceptan estos encabezados si vienen de estos rangos privados (formato IPv4 mapeado a IPv6, como lo documenta Microsoft).
+    // App Service no permite acotarlos más. No usar KnownNetworks: es obsoleto en .NET 10.
+    options.KnownIPNetworks.Add(new System.Net.IPNetwork(System.Net.IPAddress.Parse("::ffff:10.0.0.0"), 104));
+    options.KnownIPNetworks.Add(new System.Net.IPNetwork(System.Net.IPAddress.Parse("::ffff:192.168.0.0"), 112));
+    options.KnownIPNetworks.Add(new System.Net.IPNetwork(System.Net.IPAddress.Parse("::ffff:172.16.0.0"), 108));
+});
+
 // "ready" etiqueta la comprobación de SQL: así /health/ready la ejecuta y /health/live no.
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("sql", tags: ["ready"]); // abre una conexión con el contexto y comprueba que la base de datos responde
 builder.Services.AddOpenApi();
@@ -68,6 +83,9 @@ builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
+
+// Primer middleware: todo lo que sigue (antiforgery, rate limiting) debe ver el esquema y la IP reales.
+app.UseForwardedHeaders();
 
 app.UseExceptionHandler();
 
