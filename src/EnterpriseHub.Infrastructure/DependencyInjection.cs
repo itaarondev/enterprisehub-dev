@@ -28,7 +28,8 @@ namespace EnterpriseHub.Infrastructure
             // Registra el AppDbContext (la clase de Entity Framework) en el sistema de Inyección de Dependencias.
             // Configura Entity Framework para que hable con SQL Server usando esa cadena de conexión.
             // Por defecto, AddDbContext registra el contexto con un ciclo de vida Scoped (una instancia por cada petición HTTP)
-            services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
+            // Reintentos ante errores transitorios: la base serverless tarda en reanudarse tras una pausa (error 40613, incluido en la lista de EF).
+            services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString, sqlOptions => sqlOptions.EnableRetryOnFailure()));
 
             // Registra la interfaz IApplicationDbContext para que apunte a la implementación AppDbContext.
             services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
