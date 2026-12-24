@@ -110,6 +110,9 @@ jobs:
             --server "$SQL_SERVER" \
             --name "$FIREWALL_RULE"
 
+      - name: Asegurar que App Service esté iniciado
+        run: az webapp start --resource-group "$RESOURCE_GROUP" --name "$APP_NAME"
+
       - name: Desplegar la imagen en App Service
         run: |
           IMAGE="$ACR_NAME.azurecr.io/$IMAGE_NAME:${{ github.sha }}"
