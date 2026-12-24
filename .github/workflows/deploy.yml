@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  APP_NAME: app-enterprisehub-dev
   ACR_NAME: crenterprisehubdev
   IMAGE_NAME: enterprisehub-api
   RESOURCE_GROUP: rg-enterprisehub-dev
@@ -108,3 +109,28 @@ jobs:
             --resource-group "$RESOURCE_GROUP" \
             --server "$SQL_SERVER" \
             --name "$FIREWALL_RULE"
+
+      - name: Desplegar la imagen en App Service
+        run: |
+          IMAGE="$ACR_NAME.azurecr.io/$IMAGE_NAME:${{ github.sha }}"
+          az webapp config container set \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$APP_NAME" \
+            --container-image-name "$IMAGE" \
+            --container-registry-url "https://$ACR_NAME.azurecr.io"
+
+      - name: Verificar el despliegue (health/ready)
+        run: |
+          HOST="$(az webapp show --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" --query defaultHostName --output tsv)"
+          echo "Esperando 60 s a que App Service reinicie el contenedor."
+          sleep 60
+          for attempt in $(seq 1 20); do
+            STATUS="$(curl -s -o /dev/null -w '%{http_code}' "https://$HOST/health/ready" || true)"
+            echo "Intento $attempt: HTTP $STATUS"
+            if [ "$STATUS" = "200" ]; then
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "La app no respondió 200 en /health/ready."
+          exit 1
