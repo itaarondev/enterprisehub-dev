@@ -37,6 +37,9 @@ jobs:
       - name: Restaurar herramientas (dotnet-ef)
         run: dotnet tool restore
 
+      - name: Restaurar dependencias - paquetes NuGet
+        run: dotnet restore
+
       - name: Generar el bundle de migraciones
         env:
           ASPNETCORE_ENVIRONMENT: Production
