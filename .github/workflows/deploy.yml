@@ -137,3 +137,13 @@ jobs:
           done
           echo "La app no respondió 200 en /health/ready."
           exit 1
+
+      - name: Verificar antiforgery (proxy y Data Protection)
+        run: |
+          HOST="$(az webapp show --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" --query defaultHostName --output tsv)"
+          STATUS="$(curl -s -o /dev/null -w '%{http_code}' "https://$HOST/api/auth/antiforgery" || true)"
+          echo "antiforgery: HTTP $STATUS"
+          if [ "$STATUS" != "200" ]; then
+            echo "El endpoint de antiforgery no responde 200: revisa ForwardedHeaders y Data Protection."
+            exit 1
+          fi

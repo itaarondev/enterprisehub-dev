@@ -68,11 +68,14 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
 
-    // Solo se aceptan estos encabezados si vienen de estos rangos privados (formato IPv4 mapeado a IPv6, como lo documenta Microsoft).
-    // App Service no permite acotarlos más. No usar KnownNetworks: es obsoleto en .NET 10.
-    options.KnownIPNetworks.Add(new System.Net.IPNetwork(System.Net.IPAddress.Parse("::ffff:10.0.0.0"), 104));
-    options.KnownIPNetworks.Add(new System.Net.IPNetwork(System.Net.IPAddress.Parse("::ffff:192.168.0.0"), 112));
-    options.KnownIPNetworks.Add(new System.Net.IPNetwork(System.Net.IPAddress.Parse("::ffff:172.16.0.0"), 108));
+    // App Service no tiene un rango de IP universal para su balanceador (lo dice la documentación de Microsoft): solo se confía
+    // en la IP exacta que reporta HttpContext.Connection.RemoteIpAddress. Va en configuración (App Setting
+    // ForwardedHeaders__KnownProxies__0) para poder corregirla sin redesplegar. Sin valor, solo se confía en loopback (el valor por defecto).
+    var knownProxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [];
+    foreach (var proxy in knownProxies)
+    {
+        options.KnownProxies.Add(System.Net.IPAddress.Parse(proxy));
+    }
 });
 
 // "ready" etiqueta la comprobación de SQL: así /health/ready la ejecuta y /health/live no.
@@ -93,7 +96,7 @@ if (args.Contains("--seed-users"))
 }
 
 // Primer middleware: todo lo que sigue (antiforgery, rate limiting) debe ver el esquema y la IP reales.
-app.UseForwardedHeaders();
+//app.UseForwardedHeaders();
 
 // TEMPORAL (diagnóstico del Paso 13): bórralo cuando conozcamos la IP del balanceador.
 app.Use(async (context, next) =>
