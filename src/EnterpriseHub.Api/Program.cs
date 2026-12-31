@@ -96,20 +96,7 @@ if (args.Contains("--seed-users"))
 }
 
 // Primer middleware: todo lo que sigue (antiforgery, rate limiting) debe ver el esquema y la IP reales.
-//app.UseForwardedHeaders();
-
-// TEMPORAL (diagnóstico del Paso 13): bórralo cuando conozcamos la IP del balanceador.
-app.Use(async (context, next) =>
-{
-    app.Logger.LogInformation(
-        "Diagnóstico proxy: peer={Peer}, X-Forwarded-For={Xff}, X-Forwarded-Proto={Xfp}, scheme={Scheme}",
-        context.Connection.RemoteIpAddress,
-        context.Request.Headers["X-Forwarded-For"].ToString(),
-        context.Request.Headers["X-Forwarded-Proto"].ToString(),
-        context.Request.Scheme);
-
-    await next(context);
-});
+app.UseForwardedHeaders();
 
 app.UseExceptionHandler();
 
