@@ -115,10 +115,10 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 
     // TEMPORAL: bórralo después de la prueba del paso 10.5
-    app.MapGet("/debug/boom", () =>
-    {
-        throw new InvalidOperationException("Fallo de prueba.");
-    });
+    //app.MapGet("/debug/boom", () =>
+    //{
+    //    throw new InvalidOperationException("Fallo de prueba.");
+    //});
 }
 
 // live: el proceso responde. Sin comprobaciones (Predicate = _ => false): no toca la base de datos.
@@ -131,5 +131,10 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 var api = app.MapGroup("/api").AddEndpointFilter<AntiforgeryFilter>();
 api.MapAuthEndpoints();
 api.MapShipmentEndpoints(); // ValidationFilter
+
+app.MapGet("/debug/boom", () =>
+{
+    throw new InvalidOperationException("Fallo de prueba.");
+});
 
 app.Run();

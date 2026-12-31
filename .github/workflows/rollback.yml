@@ -1,0 +1,83 @@
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "SHA completo (40 caracteres) de una imagen que ya existe en ACR"
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  ACR_NAME: crenterprisehubdev
+  IMAGE_NAME: enterprisehub-api
+  RESOURCE_GROUP: rg-enterprisehub-dev
+  APP_NAME: app-enterprisehub-dev
+
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - name: Validar el SHA
+        env:
+          TARGET_SHA: ${{ inputs.sha }}
+        run: |
+          if [[ ! "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "El SHA debe tener exactamente 40 caracteres hexadecimales en minúscula."
+            exit 1
+          fi
+
+      - name: Login en Azure (OIDC)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Comprobar que la imagen existe en ACR
+        env:
+          TARGET_SHA: ${{ inputs.sha }}
+        run: |
+          az acr login --name "$ACR_NAME"
+          if ! docker manifest inspect "$ACR_NAME.azurecr.io/$IMAGE_NAME:$TARGET_SHA" > /dev/null; then
+            echo "No se encontró la imagen con ese tag en ACR. No se cambió nada."
+            exit 1
+          fi
+
+      - name: Cambiar la imagen en App Service
+        env:
+          TARGET_SHA: ${{ inputs.sha }}
+        run: |
+          az webapp config container set \
+            --resource-group "$RESOURCE_GROUP" \
+            --name "$APP_NAME" \
+            --container-image-name "$ACR_NAME.azurecr.io/$IMAGE_NAME:$TARGET_SHA" \
+            --container-registry-url "https://$ACR_NAME.azurecr.io"
+
+      - name: Verificar el rollback (ready y antiforgery)
+        run: |
+          HOST="$(az webapp show --resource-group "$RESOURCE_GROUP" --name "$APP_NAME" --query defaultHostName --output tsv)"
+          echo "Esperando 60 s a que App Service reinicie el contenedor."
+          sleep 60
+          for attempt in $(seq 1 20); do
+            READY="$(curl -s -o /dev/null -w '%{http_code}' "https://$HOST/health/ready" || true)"
+            ANTIFORGERY="$(curl -s -o /dev/null -w '%{http_code}' "https://$HOST/api/auth/antiforgery" || true)"
+            echo "Intento $attempt: ready=$READY antiforgery=$ANTIFORGERY"
+            if [ "$READY" = "200" ] && [ "$ANTIFORGERY" = "200" ]; then
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "La app no quedó sana tras el rollback."
+          exit 1
