@@ -8,11 +8,22 @@ using EnterpriseHub.Infrastructure.Persistence;
 using EnterpriseHub.Infrastructure.Persistence.Seeding;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.OpenTelemetry;
 using Scalar.AspNetCore;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Telemetría solo en Production (regla del curso). La cadena de conexión llega por la variable de entorno
+// APPLICATIONINSIGHTS_CONNECTION_STRING (App Setting en Azure): nunca en el código ni en appsettings.
+if (builder.Environment.IsProduction())
+{
+    builder.UseMicrosoftOpenTelemetry(options =>
+    {
+        options.Exporters = ExportTarget.AzureMonitor;
+    });
+}
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
