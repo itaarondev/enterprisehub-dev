@@ -115,6 +115,7 @@ app.UseExceptionHandler();
 app.UseStaticFiles();
 
 app.UseAuthentication();
+app.UseMiddleware<OrganizationTelemetryMiddleware>(); // después de autenticar (ya conoce al usuario) y antes de autorizar: las respuestas 403 también llevan la etiqueta
 app.UseAuthorization();
 app.UseRateLimiter(); // Activa el middleware de Rate Limiting
 
